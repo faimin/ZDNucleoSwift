@@ -1,0 +1,4 @@
+module ZDNucleoFFI {
+    header "ffi.h"
+    export *
+}

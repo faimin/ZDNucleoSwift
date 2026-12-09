@@ -16,9 +16,34 @@ target
 # rustc will dump stack traces when hitting an internal compiler error to PWD
 rustc-ice-*.txt
 
-# RustRover
-#  JetBrains specific template is maintained in a separate JetBrains.gitignore that can
-#  be found at https://github.com/github/gitignore/blob/main/Global/JetBrains.gitignore
-#  and can be added to the global gitignore or merged into this file.  For a more nuclear
-#  option (not recommended) you can uncomment the following to ignore the entire idea folder.
-#.idea/
+# SwiftPM and generated Apple binaries
+.build/
+.swiftpm/
+Artifacts/
+rust/dist/
+*.xcresult
+build/
+DerivedData/
+
+# Local Xcode state
+xcuserdata/
+*.xcuserstate
+*.xccheckout
+*.xcscmblueprint
+
+# Python and editor caches
+__pycache__/
+*.py[cod]
+.idea/
+*.swp
+*.swo
+*~
+
+# macOS metadata
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Local agent planning and execution records
+.superpowers/
+/docs/superpowers/
