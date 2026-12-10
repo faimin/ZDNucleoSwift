@@ -1,6 +1,6 @@
 # ZDNucleoSwift
 
-使用 BoltFFI 将 helix-editor/nucleo 接入 Apple 平台的 Swift Package。Swift 模块名为 **ZDNucleo**，提供模糊匹配、排序、高亮和增量后台搜索。
+使用 BoltFFI 将 helix-editor/nucleo 接入 Apple 平台，支持 Swift Package Manager 和 CocoaPods。Swift 模块名为 **ZDNucleo**，提供模糊匹配、排序、高亮和增量后台搜索。
 
 工程结构参考相邻的 ZDTaffySwift：Rust 实现 → BoltFFI 生成 Swift/C 绑定 → 静态 XCFramework → SwiftPM。
 
@@ -56,6 +56,46 @@ targets: [
 ```
 
 只在本机开发时可先用 `./scripts/build-xcframework.sh --host` 快速构建宿主 macOS 切片。切换到 iOS 等平台前请重新执行完整构建。也可使用 `--platform ios`、`macos`、`catalyst`、`tvos`、`watchos` 或 `visionos`；每次会替换产物为选定的平台集合。`--debug` 构建未优化的调试库。
+
+## CocoaPods
+
+仓库根目录提供 `ZDNucleo.podspec`，Pod 名称和 Swift 模块名均为 `ZDNucleo`，版本为 `0.1.0`。需要 CocoaPods 1.13 或以上、Swift 6，以及上文的 Xcode / Rust / BoltFFI 构建工具。最低系统版本与上面的平台表一致；Mac Catalyst 使用 iOS 15 部署目标。
+
+本地接入时，先在本仓库构建所需的 XCFramework：
+
+```bash
+./scripts/build-xcframework.sh --platform ios
+```
+
+然后在宿主工程的 Podfile 中添加：
+
+```ruby
+platform :ios, '15.0'
+use_frameworks! :linkage => :static
+
+target 'YourApp' do
+  pod 'ZDNucleo', :path => '../ZDNucleoSwift'
+end
+```
+
+运行 `pod install` 后打开宿主的 `.xcworkspace`，在 Swift 中使用 `import ZDNucleo`；接口和下文的示例完全相同。标准静态库集成（不使用 `use_frameworks!`）也受支持。
+
+包含 podspec 的提交推送到目标分支后，也可以直接使用 Git 来源：
+
+```ruby
+pod 'ZDNucleo', :git => 'https://github.com/faimin/ZDNucleoSwift.git', :branch => 'main'
+```
+
+Git 来源会在 `pod install` 的 `prepare_command` 中运行 `./scripts/build-xcframework.sh`，构建完整的 Apple 平台产物。首次安装需要联网，且在运行 `pod install` 的终端中能找到固定版本的 `boltffi`、`cargo`、`rustup` 和完整 Xcode。构建结果由 CocoaPods 缓存，不依赖预先上传的二进制 Release。`:path` 来源不执行 `prepare_command`，因此必须先手动构建；使用 watchOS 8 时仍受上文的 SDK 限制。
+
+podspec 的版本来源指向 `v0.1.0` 标签；使用标签分发或发布到 Specs 仓库前，需要创建对应标签，并保持 podspec 与 `rust/Cargo.toml` 的版本一致。仅添加 podspec 不会自动发布到 CocoaPods，发布前可在本地验证：
+
+```bash
+pod lib lint ZDNucleo.podspec --platforms=ios,macos --allow-warnings
+pod lib lint ZDNucleo.podspec --platforms=ios --use-libraries --allow-warnings
+```
+
+`pod lib lint` 会执行 `prepare_command`，先重建完整平台的 XCFramework，因此无需另行手动补齐平台切片；这与普通 `:path` 来源的 `pod install` 行为不同。验证会编译导入该 Pod 的宿主工程，并运行 podspec 中引用的现有 XCTest。`--allow-warnings` 用于接受当前 SDK / XCTest 的部署版本等工具链警告，编译错误和测试失败仍会导致验证失败。
 
 ## 单条匹配
 
@@ -200,7 +240,7 @@ swift test
 
 更新 Rust 导出接口后运行 `./scripts/generate-bindings.sh`，提交更新的 `Sources/ZDNucleo/Generated/` 和 `Sources/ZDNucleoFFI/include/ffi.h`，再重建 XCFramework。不要手工编辑生成文件。`test-ios.sh` 自动选择最新已安装 iOS runtime 上可用的 iPhone；可通过 `IOS_SIMULATOR_ID` 指定设备。
 
-CI 在 push、pull request 和手动触发时运行 Rust 格式检查、Clippy、Rust 测试、生成文件一致性检查、完整 XCFramework 构建、实际部署版本检查、macOS/iOS 模拟器 Swift 测试及各 Apple 平台编译检查。成功时上传 XCFramework zip，不自动发布 Release。CI 配置位于 `.github/workflows/ci.yml`。
+CI 在 push、pull request 和手动触发时运行 Rust 格式检查、Clippy、Rust 测试、生成文件一致性检查、完整 XCFramework 构建、实际部署版本检查、macOS/iOS 模拟器 Swift 测试、各 Apple 平台编译检查及 CocoaPods 接入验证。成功时上传 XCFramework zip，不自动发布 Release 或 Pod。CI 配置位于 `.github/workflows/ci.yml`。
 
 ## 许可
 

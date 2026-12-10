@@ -16,12 +16,7 @@ let package = Package(
     ],
     targets: [
         // Build this artifact with scripts/build-xcframework.sh before resolving.
-        .binaryTarget(name: "ZDNucleoFFIBinary", path: "Artifacts/ZDNucleo.xcframework"),
-        .target(
-            name: "ZDNucleoFFI",
-            dependencies: ["ZDNucleoFFIBinary"],
-            publicHeadersPath: "include"
-        ),
+        .binaryTarget(name: "ZDNucleoFFI", path: "Artifacts/ZDNucleo.xcframework"),
         .target(name: "ZDNucleo", dependencies: ["ZDNucleoFFI"]),
         .testTarget(name: "ZDNucleoTests", dependencies: ["ZDNucleo"]),
     ]

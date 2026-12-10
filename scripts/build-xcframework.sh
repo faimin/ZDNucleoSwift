@@ -21,7 +21,9 @@ STAGING="$(mktemp -d "$ROOT/rust/dist/xcframework.XXXXXX")"
 trap 'rm -rf "$STAGING"' EXIT
 mkdir -p "$STAGING/Headers/zd_nucleo" "$ROOT/Artifacts"
 cp "$ROOT/Sources/ZDNucleoFFI/include/ffi.h" "$STAGING/Headers/zd_nucleo/zd_nucleo.h"
-cat > "$STAGING/Headers/ZDNucleoFFI.modulemap" <<'MODULEMAP'
+# Use Clang's discovery filename so consumers of the static-library slices can
+# import ZDNucleoFFI through the XCFramework's propagated header search paths.
+cat > "$STAGING/Headers/module.modulemap" <<'MODULEMAP'
 module ZDNucleoFFI {
     header "zd_nucleo/zd_nucleo.h"
     export *

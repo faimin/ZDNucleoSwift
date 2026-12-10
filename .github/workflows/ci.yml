@@ -101,6 +101,12 @@ jobs:
       - name: Compile SwiftPM on every declared Apple platform
         run: ./scripts/check-apple-platforms.sh
 
+      - name: Validate CocoaPods frameworks and tests on iOS and macOS
+        run: pod lib lint ZDNucleo.podspec --platforms=ios,macos --allow-warnings
+
+      - name: Validate CocoaPods static libraries and tests on iOS
+        run: pod lib lint ZDNucleo.podspec --platforms=ios --use-libraries --allow-warnings
+
       - name: Archive XCFramework
         run: ditto -c -k --keepParent Artifacts/ZDNucleo.xcframework build/ZDNucleo.xcframework.zip
 

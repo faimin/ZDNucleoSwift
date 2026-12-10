@@ -32,6 +32,8 @@ def verify(path: pathlib.Path) -> None:
         architectures, floor = EXPECTED[key]
         assert set(entry["SupportedArchitectures"]) == architectures, entry
         library = path / entry["LibraryIdentifier"] / entry["LibraryPath"]
+        headers = path / entry["LibraryIdentifier"] / entry["HeadersPath"]
+        assert (headers / "module.modulemap").is_file(), f"Missing discoverable Clang module map: {headers}"
         for arch in sorted(architectures):
             actual_arches = subprocess.check_output(["xcrun", "lipo", "-archs", str(library)], text=True).split()
             assert set(actual_arches) == architectures, (library, actual_arches)

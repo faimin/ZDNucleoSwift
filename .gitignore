@@ -19,6 +19,7 @@ rustc-ice-*.txt
 # SwiftPM and generated Apple binaries
 .build/
 .swiftpm/
+Pods/
 Artifacts/
 rust/dist/
 *.xcresult
